@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Venturemond</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+
+<body>
+    <div
+        style="display: flex; align-items: center; justify-content: center; min-height: 100vh; background: radial-gradient(circle at top right, #1f232e, #0f1014);">
+        <div class="card slide-in" style="width: 100%; max-width: 400px;">
+            <div class="brand" style="justify-content: center; margin-bottom: 2rem;">
+                <i class="ph-fill ph-squares-four"></i> Venture<span>mond</span>
+            </div>
+
+            <form id="loginForm" class="flex flex-col gap-lg">
+                <div class="form-group" style="margin-bottom: 1rem;">
+                    <label>Username</label>
+                    <input type="text" id="username" class="form-control" placeholder="Enter username" required>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 2rem;">
+                    <label>Password</label>
+                    <input type="password" id="password" class="form-control" placeholder="Enter password" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-full">Sign In</button>
+            </form>
+
+            <div id="errorMsg" style="color: var(--danger); text-align: center; margin-top: 1rem; display: none;"></div>
+
+            <div style="font-size: 0.8rem; color: var(--text-dim); text-align: center; margin-top: 2rem;">
+                <p class="mb-4">Quick Access (Dev Mode):</p>
+                <div class="flex gap-md justify-center">
+                    <button class="btn btn-outline" style="font-size: 0.8rem; padding: 6px 12px;"
+                        onclick="quickLogin('admin')">
+                        Open Admin Dashboard
+                    </button>
+                    <button class="btn btn-outline" style="font-size: 0.8rem; padding: 6px 12px;"
+                        onclick="quickLogin('client')">
+                        Open Client Dashboard
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const errorDiv = document.getElementById('errorMsg');
+
+            errorDiv.style.display = 'none';
+
+            try {
+                const res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await res.json();
+
+                if (res.ok && data.success) {
+                    localStorage.setItem('user_session', JSON.stringify({ role: data.role }));
+                    window.location.href = data.redirect + '.html'; // .html suffix for static
+                } else {
+                    errorDiv.textContent = data.message || 'Invalid credentials';
+                    errorDiv.style.display = 'block';
+                }
+            } catch (err) {
+                console.warn('Backend unreachable, failing over to local auth');
+                // Fallback
+                if (username === 'admin' && password === 'admin123') {
+                    localStorage.setItem('user_session', JSON.stringify({ role: 'admin' }));
+                    window.location.href = '/admin.html';
+                } else if (username === 'client' && password === 'client123') {
+                    localStorage.setItem('user_session', JSON.stringify({ role: 'client' }));
+                    window.location.href = '/client.html';
+                } else {
+                    errorDiv.textContent = 'Login failed. Check backend.';
+                    errorDiv.style.display = 'block';
+                }
+            }
+        });
+
+        function quickLogin(role) {
+            localStorage.setItem('user_session', JSON.stringify({ role: role }));
+            window.location.href = '/' + role + '.html';
+        }
+    </script>
+</body>
+
+</html>

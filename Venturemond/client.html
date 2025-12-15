@@ -1,0 +1,1958 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Client | Venturemond</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        .services-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        /* Flexbox Layout Fix - Hardened */
+        html,
+        body {
+            width: 100vw !important;
+            height: 100vh !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            overflow: hidden !important;
+            background-color: var(--bg-app);
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: stretch !important;
+        }
+
+        /* Sidebar - Fixed Width */
+        .sidebar {
+            width: 260px !important;
+            min-width: 260px !important;
+            flex-shrink: 0 !important;
+            height: 100% !important;
+            overflow-y: auto;
+            border-right: 1px solid var(--border);
+            position: relative !important;
+            z-index: 20;
+            background-color: var(--bg-app);
+            /* Ensure bg matches */
+            left: auto !important;
+            top: auto !important;
+        }
+
+        /* Main Content - Fluid Width */
+        .main-content {
+            flex-grow: 1 !important;
+            flex-shrink: 1 !important;
+            flex-basis: 0 !important;
+            /* Critical for correct width calculation */
+            min-width: 0 !important;
+            /* CSS Grid blowout prevention */
+            height: 100% !important;
+            overflow-y: auto !important;
+            padding: 30px !important;
+            margin: 0 !important;
+            display: block !important;
+            position: relative !important;
+            top: auto !important;
+            left: auto !important;
+            width: auto !important;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                flex-direction: column !important;
+            }
+
+            .sidebar {
+                width: 100% !important;
+                height: auto !important;
+                min-height: 60px;
+                display: flex;
+                align-items: center;
+                padding: 0 20px;
+                border-bottom: 1px solid var(--border);
+                border-right: none;
+            }
+
+            .sidebar nav {
+                display: none;
+            }
+
+            .sidebar .brand {
+                margin-bottom: 0 !important;
+            }
+
+            .main-content {
+                padding: 15px !important;
+            }
+        }
+
+        @media (min-width: 768px) {
+            .services-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .services-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <aside class="sidebar ">
+        <div class="brand">
+            <i class="ph-fill ph-house"></i> Venture<span>mond</span>
+        </div>
+
+        <nav style="display: flex; flex-direction: column; height: 100%; overflow-y: auto;">
+            <div class="nav-link active" onclick="switchTab('overview', this)">
+                <i class="ph ph-house"></i> Overview
+            </div>
+            <div class="nav-link" onclick="switchTab('services', this)">
+                <i class="ph ph-squares-four"></i> Services
+            </div>
+            <div class="nav-link" onclick="switchTab('cart', this)">
+                <i class="ph ph-shopping-cart"></i> Cart
+            </div>
+            <div class="nav-link" onclick="switchTab('orders', this)">
+                <i class="ph ph-bag"></i> Orders
+            </div>
+            <div class="nav-link" onclick="switchTab('projects', this)">
+                <i class="ph ph-kanban"></i> Projects
+            </div>
+            <div class="nav-link" onclick="switchTab('files', this)">
+                <i class="ph ph-folder"></i> Files
+            </div>
+            <div class="nav-link" onclick="switchTab('team', this)">
+                <i class="ph ph-users"></i> Team
+            </div>
+            <div class="nav-link" onclick="switchTab('billing', this)">
+                <i class="ph ph-credit-card"></i> Billing
+            </div>
+            <div class="nav-link" onclick="switchTab('analytics', this)">
+                <i class="ph ph-chart-line-up"></i> Analytics
+            </div>
+            <div class="nav-link" onclick="switchTab('integrations', this)">
+                <i class="ph ph-plugs"></i> Integrations
+            </div>
+            <div class="nav-link" onclick="switchTab('support', this)">
+                <i class="ph ph-lifebuoy"></i> Support
+            </div>
+            <div class="nav-link" onclick="switchTab('settings', this)">
+                <i class="ph ph-gear"></i> Account Settings
+            </div>
+
+            <div style="flex-grow: 1;"></div>
+
+            <div class="nav-link" onclick="switchTab('help', this)">
+                <i class="ph ph-question"></i> Need Help?
+            </div>
+            <div class="nav-link" onclick="logout()">
+                <i class="ph ph-sign-out"></i> Logout
+            </div>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <header id="main-header" class="header">
+            <div>
+                <h1 class="page-title">Project Overview</h1>
+                <p style="color: var(--text-muted);">Project: <strong id="project-name">Loading...</strong></p>
+            </div>
+            <div class="user-profile" onclick="toggleProfileMenu()"
+                style="cursor: pointer; position: relative; display: flex; align-items: center;">
+                <div class="flex flex-col" style="align-items: flex-end; margin-right: var(--space-md);">
+                    <span style="font-weight: 600;" id="client-name">Client</span>
+                    <span style="font-size: 0.8rem; color: var(--text-muted);">Client</span>
+                </div>
+                <div class="avatar"
+                    style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; background: var(--primary); color: white; border-radius: 50%; overflow: hidden;">
+                    <i class="ph-fill ph-user" style="font-size: 24px;"></i>
+                </div>
+
+                <!-- Drodown Menu -->
+                <div id="profile-menu" class="card hidden p-2"
+                    style="position: absolute; top: 110%; right: 0; width: 160px; z-index: 100; border: 1px solid var(--border); box-shadow: var(--shadow-md);">
+                    <div class="p-2 hover:bg-hover rounded text-sm mb-1" onclick="switchTab('settings')"><i
+                            class="ph ph-gear"></i> Settings</div>
+                    <div class="p-2 hover:bg-hover rounded text-sm text-danger" onclick="logout()"><i
+                            class="ph ph-sign-out"></i> Logout</div>
+                </div>
+            </div>
+        </header>
+
+        <div id="tab-overview" class="app-section">
+            <div class="grid" style="grid-template-columns: 2fr 1fr; gap: 2rem;">
+                <div class="flex flex-col gap-lg">
+                    <div class="card" style="cursor: pointer;" onclick="switchTab('projects')">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3>Project Progress</h3>
+                            <span class="badge badge-primary">Active</span>
+                        </div>
+                        <div id="timeline-preview" style="padding-left: 10px;"></div>
+                    </div>
+
+                    <div class="card">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3>Recent Documents</h3>
+                            <button class="btn btn-outline btn-sm" onclick="switchTab('files')">View All</button>
+                        </div>
+                        <div id="docs-preview">
+                            <div
+                                class="flex items-center gap-md p-2 hover:bg-hover rounded transition-colors cursor-pointer">
+                                <i class="ph-fill ph-file-pdf text-danger" style="font-size: 1.5rem;"></i>
+                                <div>
+                                    <div style="font-weight: 500; font-size: 0.95rem;">Project_Proposal_v2.pdf</div>
+                                    <div class="text-xs text-muted">2 days ago</div>
+                                </div>
+                            </div>
+                            <div
+                                class="flex items-center gap-md p-2 hover:bg-hover rounded transition-colors cursor-pointer mt-2">
+                                <i class="ph-fill ph-file-image text-primary" style="font-size: 1.5rem;"></i>
+                                <div>
+                                    <div style="font-weight: 500; font-size: 0.95rem;">Homepage_Mockup_v1.png</div>
+                                    <div class="text-xs text-muted">5 hours ago</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-lg">
+                    <div class="card"
+                        style="background: linear-gradient(135deg, #1e293b, #0f172a); position: relative; overflow: hidden; border: 1px solid var(--border);">
+                        <div class="flex justify-between items-start z-10 relative">
+                            <div>
+                                <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 4px;">Outstanding
+                                    Balance</p>
+                                <h2 style="font-size: 2.5rem; font-weight: 700; margin: 0; color: #fff;" id="balance">
+                                    $2,450</h2>
+                                <span class="badge badge-warning mt-3 inline-block">Due in 3 days</span>
+                            </div>
+                            <div style="background: rgba(255,255,255,0.1); padding: 10px; border-radius: 50%;">
+                                <i class="ph-fill ph-receipt" style="font-size: 24px; color: #fff;"></i>
+                            </div>
+                        </div>
+                        <!-- Decorative circle -->
+                        <div
+                            style="position: absolute; bottom: -20px; right: -20px; width: 100px; height: 100px; background: var(--primary); opacity: 0.1; border-radius: 50%; blur: 20px;">
+                        </div>
+
+                        <button class="btn btn-primary w-full mt-6" onclick="showPayment()">Pay Invoice</button>
+                    </div>
+
+                    <div class="card">
+                        <h3>Project Team</h3>
+                        <div class="flex -space-x-2 mt-4 mb-6 overflow-hidden">
+                            <img class="inline-block h-10 w-10 rounded-full ring-2 ring-white"
+                                src="https://ui-avatars.com/api/?name=Sarah+Connor&background=random" alt="" />
+                            <img class="inline-block h-10 w-10 rounded-full ring-2 ring-white"
+                                src="https://ui-avatars.com/api/?name=Mike+Ross&background=random" alt="" />
+                            <div
+                                class="h-10 w-10 rounded-full ring-2 ring-white bg-gray-100 flex items-center justify-center text-xs font-medium">
+                                +3</div>
+                        </div>
+                        <button class="btn btn-outline w-full" onclick="switchTab('team')">Contact Team</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-services" class="app-section hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="page-title">Services Marketplace</h2>
+                <div class="flex gap-sm">
+                    <button class="btn btn-sm btn-outline active">All</button>
+                    <button class="btn btn-sm btn-outline">Development</button>
+                    <button class="btn btn-sm btn-outline">Design</button>
+                </div>
+            </div>
+
+            <div class="services-grid">
+                <!-- Service 1 -->
+                <div class="card service-card">
+                    <div class="badge badge-primary mb-2">Popular</div>
+                    <h3>Web App MVP</h3>
+                    <p class="text-muted text-sm mb-4">Complete full-stack MVP development in 4 weeks.</p>
+                    <div class="text-2xl font-bold mb-4">$4,500</div>
+                    <ul class="text-sm text-muted mb-6" style="list-style: none; padding: 0;">
+                        <li class="mb-2"><i class="ph-fill ph-check-circle text-primary"></i> React/Next.js Frontend
+                        </li>
+                        <li class="mb-2"><i class="ph-fill ph-check-circle text-primary"></i> Supabase/Node Backend</li>
+                        <li class="mb-2"><i class="ph-fill ph-check-circle text-primary"></i> UI/UX Design System</li>
+                    </ul>
+                    <button class="btn btn-primary w-full" onclick="addToCart('Web App MVP', 4500)">Add to
+                        Project</button>
+                </div>
+
+                <!-- Service 2 -->
+                <div class="card service-card">
+                    <h3>Custom Website</h3>
+                    <p class="text-muted text-sm mb-4">High-performance marketing website.</p>
+                    <div class="text-2xl font-bold mb-4">$2,200</div>
+                    <ul class="text-sm text-muted mb-6" style="list-style: none; padding: 0;">
+                        <li class="mb-2"><i class="ph-fill ph-check-circle text-primary"></i> Framer/Webflow Dev</li>
+                        <li class="mb-2"><i class="ph-fill ph-check-circle text-primary"></i> CMS Integration</li>
+                        <li class="mb-2"><i class="ph-fill ph-check-circle text-primary"></i> SEO Optimization</li>
+                    </ul>
+                    <button class="btn btn-outline w-full" onclick="addToCart('Custom Website', 2200)">Add to
+                        Project</button>
+                </div>
+
+                <!-- Service 3 -->
+                <div class="card service-card">
+                    <h3>Mobile App</h3>
+                    <p class="text-muted text-sm mb-4">Cross-platform mobile application.</p>
+                    <div class="text-2xl font-bold mb-4">$6,000</div>
+                    <ul class="text-sm text-muted mb-6" style="list-style: none; padding: 0;">
+                        <li class="mb-2"><i class="ph-fill ph-check-circle text-primary"></i> React Native / Flutter
+                        </li>
+                        <li class="mb-2"><i class="ph-fill ph-check-circle text-primary"></i> iOS & Android Deploy</li>
+                        <li class="mb-2"><i class="ph-fill ph-check-circle text-primary"></i> Push Notifications</li>
+                    </ul>
+                    <button class="btn btn-outline w-full" onclick="addToCart('Mobile App', 6000)">Add to
+                        Project</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-projects" class="app-section hidden">
+            <!-- Project Sub-Navigation -->
+            <div class="flex gap-md mb-6 overflow-x-auto pb-2" style="border-bottom: 1px solid var(--border);">
+                <button class="btn btn-sm btn-primary" onclick="switchProjectView('overview')">Overview</button>
+                <button class="btn btn-sm btn-outline" onclick="switchProjectView('roadmap')">Roadmap</button>
+                <button class="btn btn-sm btn-outline" onclick="switchProjectView('tasks')">Tasks & Kanban</button>
+                <button class="btn btn-sm btn-outline" onclick="switchProjectView('meetings')">Meetings</button>
+                <button class="btn btn-sm btn-outline" onclick="switchProjectView('budget')">Budget & Time</button>
+                <button class="btn btn-sm btn-outline" onclick="switchProjectView('approvals')">Approvals</button>
+            </div>
+
+            <!-- Project Overview View -->
+            <div id="project-view-overview" class="project-view">
+                <div class="grid" style="grid-template-columns: 2fr 1fr; gap: 2rem;">
+                    <div class="card">
+                        <h3 class="mb-4">Project Brief</h3>
+                        <p class="text-muted mb-4">Redesigning the core e-commerce platform to improve conversion rates
+                            and mobile responsiveness. Includes migration to Next.js and headless CMS integration.</p>
+                        <div class="flex gap-lg">
+                            <div>
+                                <div class="text-sm text-muted">Status</div>
+                                <span class="badge badge-success">Active Design Phase</span>
+                            </div>
+                            <div>
+                                <div class="text-sm text-muted">Timeline</div>
+                                <div style="font-weight: 500;">Sep 01 - Dec 15</div>
+                            </div>
+                            <div>
+                                <div class="text-sm text-muted">PM</div>
+                                <div class="flex items-center gap-xs">
+                                    <div class="avatar" style="width: 20px; height: 20px;"><img
+                                            src="https://ui-avatars.com/api/?name=Sarah+Connor&background=random"
+                                            alt="SC"></div>
+                                    <span>Sarah C.</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h3 class="mb-4">Quick Stats</h3>
+                        <div class="flex flex-col gap-md">
+                            <div class="flex justify-between">
+                                <span class="text-muted">Milestones</span>
+                                <span>2 / 5 Completed</span>
+                            </div>
+                            <div style="width: 100%; height: 6px; background: var(--bg-hover); border-radius: 3px;">
+                                <div style="width: 40%; height: 100%; background: var(--primary);"></div>
+                            </div>
+                            <div class="flex justify-between mt-2">
+                                <span class="text-muted">Budget Burn</span>
+                                <span>$12k / $45k</span>
+                            </div>
+                            <div style="width: 100%; height: 6px; background: var(--bg-hover); border-radius: 3px;">
+                                <div style="width: 26%; height: 100%; background: var(--warning);"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Roadmap View -->
+            <div id="project-view-roadmap" class="project-view hidden">
+                <div class="flex flex-col gap-lg">
+                    <div class="card flex gap-lg items-center cursor-pointer hover:bg-hover"
+                        onclick="alert('Phase 1: Research completed. Key findings available in Files.')"
+                        style="border-left: 4px solid var(--success);">
+                        <div style="min-width: 120px;">
+                            <div class="text-sm text-muted">Sep 15</div>
+                            <span class="badge badge-success">Completed</span>
+                        </div>
+                        <div>
+                            <h3 style="font-size: 1.1rem;">Discovery & Strategy</h3>
+                            <p class="text-muted text-sm">User research, competitive analysis, and technical
+                                architecture definition.</p>
+                        </div>
+                    </div>
+                    <div class="card flex gap-lg items-center" style="border-left: 4px solid var(--primary);">
+                        <div style="min-width: 120px;">
+                            <div class="text-sm text-muted">Oct 30</div>
+                            <span class="badge badge-warning">In Progress</span>
+                        </div>
+                        <div>
+                            <h3 style="font-size: 1.1rem;">UI/UX Design</h3>
+                            <p class="text-muted text-sm">High-fidelity mockups for all core pages, atomic design
+                                system, and prototyping.</p>
+                        </div>
+                    </div>
+                    <div class="card flex gap-lg items-center"
+                        style="border-left: 4px solid var(--border); opacity: 0.7;">
+                        <div style="min-width: 120px;">
+                            <div class="text-sm text-muted">Nov 20</div>
+                            <span class="badge">Pending</span>
+                        </div>
+                        <div>
+                            <h3 style="font-size: 1.1rem;">Frontend Development</h3>
+                            <p class="text-muted text-sm">Component implementation in React/Next.js, API integration.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tasks (Kanban) View -->
+            <div id="project-view-tasks" class="project-view hidden">
+                <div class="flex justify-between mb-4">
+                    <h3>Sprint Board (Sprint 4)</h3>
+                    <button class="btn btn-sm btn-primary" onclick="addTask()">+ Add Task</button>
+                </div>
+                <div class="grid" style="grid-template-columns: repeat(3, 1fr); gap: 1rem; align-items: start;">
+                    <!-- To Do Column -->
+                    <div id="kanban-todo" style="background: var(--bg-hover); padding: 1rem; border-radius: 8px;">
+                        <h4 class="mb-3 text-muted text-sm uppercase tracking-wider">To Do</h4>
+                        <div class="card p-3 mb-2"
+                            style="font-size: 0.9rem; border: none; box-shadow: var(--shadow-sm);">
+                            <div class="mb-2">Setup CI/CD Pipeline</div>
+                            <div class="flex justify-between items-center">
+                                <span class="badge badge-danger" style="font-size: 0.6rem;">High</span>
+                                <div class="avatar" style="width: 20px; height: 20px; font-size: 0.6rem;">JD</div>
+                            </div>
+                        </div>
+                        <div class="card p-3 mb-2"
+                            style="font-size: 0.9rem; border: none; box-shadow: var(--shadow-sm);">
+                            <div class="mb-2">Footer component mobile view</div>
+                            <div class="flex justify-between items-center">
+                                <span class="badge" style="font-size: 0.6rem;">Low</span>
+                                <div class="avatar" style="width: 20px; height: 20px; font-size: 0.6rem;">AM</div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- In Progress Column -->
+                    <div style="background: var(--bg-hover); padding: 1rem; border-radius: 8px;">
+                        <h4 class="mb-3 text-muted text-sm uppercase tracking-wider">In Progress</h4>
+                        <div class="card p-3 mb-2"
+                            style="font-size: 0.9rem; border: none; box-shadow: var(--shadow-sm);">
+                            <div class="mb-2">Homepage Hero Animation</div>
+                            <div class="flex justify-between items-center">
+                                <span class="badge badge-warning" style="font-size: 0.6rem;">Medium</span>
+                                <div class="avatar" style="width: 20px; height: 20px; font-size: 0.6rem;">SC</div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Done Column -->
+                    <div style="background: var(--bg-hover); padding: 1rem; border-radius: 8px;">
+                        <h4 class="mb-3 text-muted text-sm uppercase tracking-wider">Done</h4>
+                        <div class="card p-3 mb-2"
+                            style="font-size: 0.9rem; border: none; box-shadow: var(--shadow-sm); opacity: 0.6;">
+                            <div class="mb-2">Navbar responsiveness</div>
+                            <div class="flex justify-between items-center">
+                                <i class="ph-bold ph-check text-success"></i>
+                                <div class="avatar" style="width: 20px; height: 20px; font-size: 0.6rem;">JD</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Meetings View -->
+            <div id="project-view-meetings" class="project-view hidden">
+                <div class="card">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3>Upcoming Meetings</h3>
+                        <button class="btn btn-outline btn-sm">Schedule New</button>
+                    </div>
+                    <div class="flex flex-col gap-md">
+                        <div class="flex items-center justify-between p-3"
+                            style="border: 1px solid var(--border); border-radius: 8px;">
+                            <div class="flex items-center gap-md">
+                                <div
+                                    style="background: var(--bg-hover); padding: 8px; border-radius: 8px; text-align: center; min-width: 50px;">
+                                    <div
+                                        style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase;">
+                                        OCT</div>
+                                    <div style="font-weight: 700; font-size: 1.1rem;">14</div>
+                                </div>
+                                <div>
+                                    <div style="font-weight: 500;">Weekly Sprint Review</div>
+                                    <div style="font-size: 0.8rem; color: var(--text-muted);">10:00 AM - 11:00 AM •
+                                        Google Meet</div>
+                                </div>
+                            </div>
+                            <button class="btn btn-primary" style="padding: 6px 16px;">Join</button>
+                        </div>
+                        <div class="flex items-center justify-between p-3"
+                            style="border: 1px solid var(--border); border-radius: 8px;">
+                            <div class="flex items-center gap-md">
+                                <div
+                                    style="background: var(--bg-hover); padding: 8px; border-radius: 8px; text-align: center; min-width: 50px;">
+                                    <div
+                                        style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase;">
+                                        OCT</div>
+                                    <div style="font-weight: 700; font-size: 1.1rem;">21</div>
+                                </div>
+                                <div>
+                                    <div style="font-weight: 500;">Design Sign-off Call</div>
+                                    <div style="font-size: 0.8rem; color: var(--text-muted);">2:00 PM - 3:00 PM • Zoom
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="btn btn-outline" style="padding: 6px 16px;">Details</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Budget View -->
+            <div id="project-view-budget" class="project-view hidden">
+                <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                    <div class="card">
+                        <h4>Budget Burn</h4>
+                        <div style="font-size: 2rem; font-weight: 700; margin: 1rem 0;">$12,450 <span class="text-muted"
+                                style="font-size: 1rem; font-weight: 400;">/ $45,000</span></div>
+                        <div
+                            style="width: 100%; height: 8px; background: var(--bg-hover); border-radius: 4px; overflow: hidden; margin-bottom: 0.5rem;">
+                            <div style="width: 27%; height: 100%; background: var(--success);"></div>
+                        </div>
+                        <p class="text-muted text-sm">27% utilized. On track.</p>
+                    </div>
+                    <div class="card">
+                        <h4>Hours Logged</h4>
+                        <div style="font-size: 2rem; font-weight: 700; margin: 1rem 0;">142.5 <span class="text-muted"
+                                style="font-size: 1rem; font-weight: 400;">hrs</span></div>
+                        <p class="text-muted text-sm">Last entry: 2 hours ago by <strong>Mike R.</strong> (Backend Dev)
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Approvals View -->
+            <div id="project-view-approvals" class="project-view hidden">
+                <div class="card">
+                    <h3 class="mb-4">Pending Approvals</h3>
+                    <div
+                        style="border: 1px solid var(--border); border-radius: 8px; padding: 1.5rem; margin-bottom: 1rem;">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h4 style="margin-bottom: 0.25rem;">Homepage Wireframes v2</h4>
+                                <p class="text-muted text-sm mb-2">Submitted by Sarah C. on Oct 11</p>
+                                <a href="#" style="color: var(--primary); font-size: 0.9rem;"><i
+                                        class="ph ph-file-pdf"></i> View Document (PDF)</a>
+                            </div>
+                            <div class="flex gap-sm">
+                                <button class="btn btn-outline text-danger" style="border-color: var(--danger);">Request
+                                    Changes</button>
+                                <button class="btn btn-primary"
+                                    style="background: var(--success); border-color: var(--success);">Approve</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="border: 1px solid var(--border); border-radius: 8px; padding: 1.5rem; opacity: 0.6;">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h4 style="margin-bottom: 0.25rem;">Sitemap Architecture</h4>
+                                <p class="text-muted text-sm mb-2">Approved on Sep 28</p>
+                            </div>
+                            <span class="badge badge-success">Approved</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            function openFolder(name) {
+                alert(`Opening Folder: ${name}...`);
+            }
+
+            function newFolder() {
+                prompt("Enter new folder name:");
+            }
+
+            function uploadFile() {
+                alert("Opening file picker dialog...");
+            }
+
+            function previewFile(filename) {
+                alert(`Previewing file: ${filename}\n(Mock Viewer)`);
+            }
+
+            function previewFile(filename) {
+                alert(`Previewing file: ${filename}\n(Mock Viewer)`);
+            }
+
+            function inviteMember() {
+                const email = prompt("Enter email address to invite:");
+                if (email) alert(`Invitation sent to ${email}`);
+            }
+
+            function upgradePlan() {
+                alert("Redirecting to Plan Upgrade page...");
+            }
+
+            function viewMember(name) {
+                alert(`Viewing profile for: ${name}`);
+            }
+
+            function viewMember(name) {
+                alert(`Viewing profile for: ${name}`);
+            }
+
+            function payNow() {
+                alert("Initiating payment...");
+            }
+
+            function managePaymentMethods() {
+                alert("Opening Payment Methods...");
+            }
+
+            function manageBillingDetails() {
+                alert("Opening Billing Details...");
+            }
+
+            function viewAllInvoices() {
+                alert("Loading all historical invoices...");
+            }
+
+            function viewAllInvoices() {
+                alert("Loading all historical invoices...");
+            }
+
+            function analyticsFilter(range) {
+                alert(`Filtering Analytics by: ${range}`);
+            }
+
+            function exportAnalytics() {
+                alert("Exporting Analytics Report (CSV)...");
+            }
+
+            function viewStorageDetails() {
+                alert("Detailed Storage Report: 12.5GB used / 50GB quota");
+            }
+
+            function viewActiveUsers() {
+                alert("Active Users List: 18 Active, 5 Idle");
+            }
+
+            function viewTaskStats() {
+                alert("Task Statistics: 143 Completed, 12 Pending");
+            }
+
+            function viewSLAStats() {
+                alert("SLA Report: 98% of tickets resolved within 24hrs");
+            }
+
+            function switchProjectView(viewId) {
+                // Hide all views
+                document.querySelectorAll('.project-view').forEach(el => {
+                    el.classList.add('hidden');
+                    el.style.display = 'none';
+                });
+
+                // Show target view
+                const target = document.getElementById('project-view-' + viewId);
+                if (target) {
+                    target.classList.remove('hidden');
+                    target.style.display = 'block';
+                }
+
+                // Update Navigation Buttons
+                const navBtns = document.querySelectorAll('#tab-projects button[onclick^="switchProjectView"]');
+                navBtns.forEach(b => {
+                    b.classList.remove('btn-primary');
+                    b.classList.add('btn-outline');
+                });
+
+                // Highlight active button
+                const activeBtn = Array.from(navBtns).find(b => b.getAttribute('onclick').includes(`'${viewId}'`));
+                if (activeBtn) {
+                    activeBtn.classList.remove('btn-outline');
+                    activeBtn.classList.add('btn-primary');
+                }
+            }
+        </script>
+
+        <!-- Files & Collaboration Tab (Renamed from Documents) -->
+        <div id="tab-files" class="app-section hidden">
+            <div class="flex justify-between items-center mb-6">
+                <!-- Breadcrumbs -->
+                <div class="flex items-center gap-sm text-sm">
+                    <span class="text-muted">Files</span>
+                    <i class="ph ph-caret-right text-muted"></i>
+                    <span style="font-weight: 500;">Project A</span>
+                </div>
+                <div class="flex gap-sm">
+                    <button class="btn btn-outline btn-sm" onclick="newFolder()"><i class="ph ph-folder-plus"></i> New
+                        Folder</button>
+                    <button class="btn btn-primary btn-sm" onclick="uploadFile()"><i class="ph ph-upload-simple"></i>
+                        Upload</button>
+                </div>
+            </div>
+
+            <!-- Folders Grid -->
+            <div class="grid mb-8" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                <!-- Folder Item -->
+                <div class="card p-4 flex flex-col items-center justify-center gap-md hover:bg-hover cursor-pointer transition-colors"
+                    style="background: var(--bg-hover); height: 100%;" onclick="openFolder('Design Assets')">
+                    <i class="ph-fill ph-folder" style="font-size: 48px; color: var(--primary);"></i>
+                    <div class="text-center">
+                        <div style="font-weight: 500;">Design Assets</div>
+                        <div class="text-xs text-muted">12 files • 150 MB</div>
+                    </div>
+                </div>
+                <div class="card p-4 flex flex-col items-center justify-center gap-md hover:bg-hover cursor-pointer"
+                    style="background: var(--bg-hover); height: 100%;" onclick="openFolder('Contracts')">
+                    <i class="ph-fill ph-folder" style="font-size: 48px; color: var(--warning);"></i>
+                    <div class="text-center">
+                        <div style="font-weight: 500;">Contracts</div>
+                        <div class="text-xs text-muted">3 files • 2 MB</div>
+                    </div>
+                </div>
+                <div class="card p-4 flex flex-col items-center justify-center gap-md hover:bg-hover cursor-pointer"
+                    style="background: var(--bg-hover); height: 100%;" onclick="openFolder('Deliverables')">
+                    <i class="ph-fill ph-folder" style="font-size: 48px; color: var(--success);"></i>
+                    <div class="text-center">
+                        <div style="font-weight: 500;">Deliverables</div>
+                        <div class="text-xs text-muted">8 files • 45 MB</div>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="mb-4">Recent Files</h3>
+            <table class="w-full text-left" style="font-size: 0.9rem;">
+                <thead>
+                    <tr style="border-bottom: 1px solid var(--border); color: var(--text-muted);">
+                        <th class="pb-3 pl-2">Name</th>
+                        <th class="pb-3">Size</th>
+                        <th class="pb-3">Modified</th>
+                        <th class="pb-3">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="files-list-body">
+                    <!-- Populated by JS or Static for now -->
+                    <tr style="border-bottom: 1px solid var(--border); cursor: pointer;" class="hover:bg-hover"
+                        onclick="previewFile('Project_Proposal_v2.pdf')">
+                        <td class="p-3 flex items-center gap-sm">
+                            <i class="ph-fill ph-file-pdf text-danger"></i>
+                            Project_Proposal_v2.pdf
+                        </td>
+                        <td class="p-3 text-muted">2.4 MB</td>
+                        <td class="p-3 text-muted">Oct 10, 2024</td>
+                        <td class="p-3">
+                            <button class="btn btn-sm btn-outline" style="padding: 4px;"><i
+                                    class="ph ph-dots-three"></i></button>
+                        </td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid var(--border); cursor: pointer;" class="hover:bg-hover"
+                        onclick="previewFile('Hero_Banner_Desktop.png')">
+                        <td class="p-3 flex items-center gap-sm">
+                            <i class="ph-fill ph-file-image text-primary"></i>
+                            Hero_Banner_Desktop.png
+                        </td>
+                        <td class="p-3 text-muted">5.1 MB</td>
+                        <td class="p-3 text-muted">Oct 12, 2024</td>
+                        <td class="p-3">
+                            <button class="btn btn-sm btn-outline" style="padding: 4px;"><i
+                                    class="ph ph-dots-three"></i></button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Onboarding Wizard Modal (Added) -->
+        <div id="onboarding-modal" class="hidden"
+            style="position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 2000; overflow-y: auto;">
+            <div class="flex justify-center items-start pt-10 pb-10 min-h-screen">
+                <div class="card w-full max-w-3xl" style="position: relative;">
+                    <button onclick="document.getElementById('onboarding-modal').classList.add('hidden')"
+                        style="position: absolute; top: 20px; right: 20px;" class="btn btn-sm btn-outline"><i
+                            class="ph ph-x"></i></button>
+
+                    <h2 class="text-2xl font-bold mb-2">Setup Your Workspace</h2>
+                    <p class="text-muted mb-8">Complete these steps to fully activate your Flowmondo client portal.</p>
+
+                    <!-- Steps Indicator -->
+                    <div class="flex justify-between items-center mb-8 relative">
+                        <div
+                            style="position: absolute; top: 50%; left: 0; right: 0; height: 2px; background: var(--border); z-index: 0;">
+                        </div>
+                        <div class="flex flex-col items-center relative z-10">
+                            <div
+                                style="width: 32px; height: 32px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold;">
+                                1</div>
+                            <span class="text-xs mt-2">Company</span>
+                        </div>
+                        <div class="flex flex-col items-center relative z-10">
+                            <div
+                                style="width: 32px; height: 32px; background: var(--bg-hover); border: 2px solid var(--border); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold;">
+                                2</div>
+                            <span class="text-xs mt-2 text-muted">Billing</span>
+                        </div>
+                        <div class="flex flex-col items-center relative z-10">
+                            <div
+                                style="width: 32px; height: 32px; background: var(--bg-hover); border: 2px solid var(--border); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold;">
+                                3</div>
+                            <span class="text-xs mt-2 text-muted">Team</span>
+                        </div>
+                        <div class="flex flex-col items-center relative z-10">
+                            <div
+                                style="width: 32px; height: 32px; background: var(--bg-hover); border: 2px solid var(--border); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold;">
+                                4</div>
+                            <span class="text-xs mt-2 text-muted">Done</span>
+                        </div>
+                    </div>
+
+                    <!-- Step Content (Simplified for Demo) -->
+                    <div id="onboarding-step-1">
+                        <h3 class="mb-4">Company Details</h3>
+                        <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                            <div class="form-group">
+                                <label>Legal Company Name</label>
+                                <input type="text" class="form-control" placeholder="e.g. Acme Corp">
+                            </div>
+                            <div class="form-group">
+                                <label>Tax ID / GST / VAT</label>
+                                <input type="text" class="form-control" placeholder="Tax Identification Number">
+                            </div>
+                        </div>
+                        <div class="form-group mb-6">
+                            <label>Business Address</label>
+                            <textarea class="form-control" rows="2" placeholder="Full Billing Address"></textarea>
+                        </div>
+                        <button class="btn btn-primary w-full" onclick="alert('Proceeding to next step...');">Save &
+                            Continue</button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-support" class="app-section hidden">
+            <div class="card" style="max-width: 800px; margin: 0 auto;">
+                <div class="flex justify-between items-center mb-6">
+                    <h2>Support & Tickets</h2>
+                    <button class="btn btn-outline"><i class="ph ph-chat-circle-text"></i> Live Chat</button>
+                </div>
+
+                <div class="grid" style="grid-template-columns: 2fr 1fr; gap: 2rem;">
+                    <div>
+                        <h3 class="mb-4">Create New Ticket</h3>
+                        <div class="form-group">
+                            <label>Issue Category</label>
+                            <select class="form-control">
+                                <option>Technical Issue</option>
+                                <option>Billing Question</option>
+                                <option>Feature Request</option>
+                                <option>Project Update</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Priority</label>
+                            <select class="form-control">
+                                <option>Low</option>
+                                <option>Medium</option>
+                                <option>High</option>
+                                <option>Critical</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Description</label>
+                            <textarea class="form-control" rows="5"
+                                placeholder="Describe your issue detailed..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Attachments</label>
+                            <div
+                                style="border: 2px dashed var(--border); padding: 1rem; text-align: center; border-radius: 8px; color: var(--text-muted); cursor: pointer;">
+                                <i class="ph ph-upload-simple"></i> Drop files here or click to upload
+                            </div>
+                        </div>
+                        <button class="btn btn-primary mt-2">Submit Ticket</button>
+                    </div>
+
+                    <div>
+                        <h3 class="mb-4">Active Tickets</h3>
+                        <div class="flex flex-col gap-sm">
+                            <div class="p-3" style="background: var(--bg-hover); border-radius: 8px;">
+                                <div class="flex justify-between mb-1">
+                                    <span class="badge badge-warning">In Progress</span>
+                                    <span style="font-size: 0.75rem; color: var(--text-muted);">#TCK-992</span>
+                                </div>
+                                <div style="font-weight: 500; font-size: 0.95rem;">API Rate limit reached</div>
+                                <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">Last update:
+                                    2h ago</div>
+                            </div>
+                            <div class="p-3" style="background: var(--bg-hover); border-radius: 8px; opacity: 0.7;">
+                                <div class="flex justify-between mb-1">
+                                    <span class="badge badge-success">Resolved</span>
+                                    <span style="font-size: 0.75rem; color: var(--text-muted);">#TCK-981</span>
+                                </div>
+                                <div style="font-weight: 500; font-size: 0.95rem;">Invoice pdf format error</div>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 p-4" style="border: 1px solid var(--border); border-radius: 8px;">
+                            <h4 style="margin-bottom: 0.5rem;"><i class="ph ph-book"></i> Knowledge Base</h4>
+                            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;">Browse
+                                documentation and tutorials before raising tickets.</p>
+                            <a href="#" style="color: var(--primary); font-size: 0.9rem;">Visit Help Center &rarr;</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Dynamic Content Sections for New Tabs -->
+    <!-- Note: Reusing existing structures where possible, new ones are placeholders -->
+
+    <!-- Files Tab (was Documents) -->
+    <div id="tab-files" class="app-section hidden">
+        <div class="card ">
+            <h2>All Files</h2>
+            <div class="grid" id="files-grid"
+                style="grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; margin-top: 1rem;">
+                <!-- Content populated by render -->
+                <p>File content loading...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Placeholders for new tabs -->
+    <div id="tab-services" class="app-section hidden">
+        <!-- Wrapper to constrain width and ensure correct alignment -->
+        <div class="card" style="background: transparent; border: none; padding: 0; max-width: 100%;">
+
+            <!-- Main Header Row -->
+            <div class="flex flex-wrap justify-between items-start mb-2" style="gap: 20px;">
+                <div>
+                    <h2 style="font-size: 1.8rem; margin-bottom: 0.25rem; text-align: left;">Services & Pricing</h2>
+                    <p style="color: var(--text-muted); text-align: left;">Choose from our range of services and plans
+                    </p>
+                </div>
+
+                <!-- Currency Toggle -->
+                <div class="flex items-center"
+                    style="background: var(--bg-card); border-radius: 20px; padding: 4px; border: 1px solid var(--border);">
+                    <button class="btn btn-sm"
+                        style="background: transparent; border: none; color: var(--text-muted); padding: 4px 12px; font-size: 0.8rem;">INR
+                        (₹)</button>
+                    <button class="btn btn-sm"
+                        style="background: var(--text-main); color: var(--bg-app); border: none; border-radius: 16px; padding: 4px 12px; font-size: 0.8rem;">USD
+                        ($)</button>
+                </div>
+            </div>
+
+            <!-- Tabs Row -->
+            <div class="flex flex-wrap gap-md mb-4" style="justify-content: flex-start;">
+                <button class="btn btn-primary" style="border-radius: 20px; padding: 8px 20px;">Studio Services</button>
+                <button class="btn btn-outline"
+                    style="border: none; border-radius: 20px; padding: 8px 20px; color: var(--text-muted);">Workspace
+                    Plans</button>
+                <button class="btn btn-outline"
+                    style="border: none; border-radius: 20px; padding: 8px 20px; color: var(--text-muted);">Add-ons</button>
+            </div>
+
+            <!-- Section Header -->
+            <div class="flex flex-wrap justify-between items-center mb-2" style="gap: 10px;">
+                <div>
+                    <h3 style="font-size: 1.2rem; margin: 0;">Studio Services</h3>
+                    <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 4px;">End-to-end development and
+                        consulting services</p>
+                </div>
+                <button class="btn btn-outline" style="border-radius: 20px; font-size: 0.9rem;">Compare
+                    Services</button>
+            </div>
+
+            <!-- Pricing Cards Grid -->
+            <!-- Ensure grid-template-columns is responsive -->
+            <!-- Pricing Cards Grid -->
+            <!-- Ensure grid-template-columns is responsive -->
+            <div class="services-grid" id="services-grid">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+    </div>
+    <div id="tab-cart" class="app-section hidden">
+        <div class="card " style="max-width: 800px;">
+            <h2 class="mb-4">Your Cart</h2>
+            <div class="grid" style="grid-template-columns: 2fr 1fr; gap: 2rem;">
+                <div>
+                    <div id="cart-items-container" class="flex flex-col gap-2">
+                        <p class="text-muted">Your cart is empty.</p>
+                    </div>
+                </div>
+                <div class="card" style="background: var(--bg-hover); padding: 1.5rem; height: fit-content;">
+                    <h3 style="font-size: 1.1rem; margin-bottom: 1rem;">Order Summary</h3>
+                    <div class="flex justify-between mb-2">
+                        <span class="text-muted">Subtotal</span>
+                        <span id="cart-subtotal">$0.00</span>
+                    </div>
+                    <div class="flex justify-between mb-4">
+                        <span class="text-muted">Tax (10%)</span>
+                        <span id="cart-tax">$0.00</span>
+                    </div>
+                    <div style="height: 1px; background: var(--border); margin: 1rem 0;"></div>
+                    <div class="flex justify-between mb-4">
+                        <span style="font-weight: 600;">Total</span>
+                        <span id="cart-total" style="font-weight: 700; color: var(--primary);">$0.00</span>
+                    </div>
+                    <button class="btn btn-primary w-full" onclick="checkout()">Checkout</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="tab-orders" class="app-section hidden">
+        <div class="card ">
+            <h2>Order History</h2>
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; margin-top: 1rem;">
+                    <thead>
+                        <tr style="text-align: left; border-bottom: 2px solid var(--border);">
+                            <th style="padding: 12px; color: var(--text-muted);">Order ID</th>
+                            <th style="padding: 12px; color: var(--text-muted);">Service</th>
+                            <th style="padding: 12px; color: var(--text-muted);">Date</th>
+                            <th style="padding: 12px; color: var(--text-muted);">Amount</th>
+                            <th style="padding: 12px; color: var(--text-muted);">Status</th>
+                            <th style="padding: 12px; color: var(--text-muted);">Invoice</th>
+                        </tr>
+                    </thead>
+                    <tbody id="orders-table-body">
+                        <!-- Static Fallback Data -->
+                        <tr style="border-bottom: 1px solid var(--border);">
+                            <td style="padding: 16px; color: var(--primary);">#ORD-7829</td>
+                            <td style="padding: 16px;">UI Design Phase 1</td>
+                            <td style="padding: 16px; color: var(--text-muted);">Oct 10, 2024</td>
+                            <td style="padding: 16px;">$2,500</td>
+                            <td style="padding: 16px;"><span class="badge badge-success">Completed</span></td>
+                            <td style="padding: 16px;"><button class="btn btn-sm btn-outline">Invoice</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div id="tab-team" class="app-section hidden">
+        <div class="card" style="max-width: 1000px;">
+            <div class="flex justify-between items-center mb-6">
+                <h2>Team Management</h2>
+                <button class="btn btn-primary" onclick="inviteMember()"><i class="ph ph-user-plus"></i> Invite
+                    Member</button>
+            </div>
+
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="border-bottom: 2px solid var(--border);">
+                            <th style="text-align: left; padding: 1rem; color: var(--text-muted);">User</th>
+                            <th style="text-align: left; padding: 1rem; color: var(--text-muted);">Role</th>
+                            <th style="text-align: left; padding: 1rem; color: var(--text-muted);">Last Active</th>
+                            <th style="text-align: left; padding: 1rem; color: var(--text-muted);">Status</th>
+                            <th style="text-align: right; padding: 1rem; color: var(--text-muted);">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr style="border-bottom: 1px solid var(--border); cursor: pointer;" class="hover:bg-hover"
+                            onclick="viewMember('Alex Morgan')">
+                            <td style="padding: 1rem;">
+                                <div class="flex items-center gap-md">
+                                    <div class="avatar" style="width: 32px; height: 32px;">
+                                        <img src="https://ui-avatars.com/api/?name=Alex+Morgan&background=00cca3&color=fff"
+                                            alt="AM">
+                                    </div>
+                                    <div>
+                                        <div style="font-weight: 500;">Alex Morgan</div>
+                                        <div style="font-size: 0.8rem; color: var(--text-muted);">alex@venturemond.com
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td style="padding: 1rem;"><span class="badge badge-success"
+                                    style="background: rgba(82, 113, 255, 0.1); color: var(--primary);">Admin</span>
+                            </td>
+                            <td style="padding: 1rem; color: var(--text-muted);">2 mins ago</td>
+                            <td style="padding: 1rem;"><span class="badge badge-success">Active</span></td>
+                            <td style="padding: 1rem; text-align: right;">
+                                <button class="btn btn-outline" style="padding: 4px;"><i
+                                        class="ph ph-dots-three"></i></button>
+                            </td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid var(--border); cursor: pointer;" class="hover:bg-hover"
+                            onclick="viewMember('John Doe')">
+                            <td style="padding: 1rem;">
+                                <div class="flex items-center gap-md">
+                                    <div class="avatar" style="width: 32px; height: 32px; background: var(--warning);">
+                                        <span
+                                            style="display:flex; justify-content:center; align-items:center; height:100%;">JD</span>
+                                    </div>
+                                    <div>
+                                        <div style="font-weight: 500;">John Doe</div>
+                                        <div style="font-size: 0.8rem; color: var(--text-muted);">john@client.com</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td style="padding: 1rem;"><span class="badge"
+                                    style="background: rgba(255, 255, 255, 0.1); color: var(--text-main);">Viewer</span>
+                            </td>
+                            <td style="padding: 1rem; color: var(--text-muted);">1 day ago</td>
+                            <td style="padding: 1rem;"><span class="badge badge-warning">Pending</span></td>
+                            <td style="padding: 1rem; text-align: right;">
+                                <button class="btn btn-outline" style="padding: 4px;"><i
+                                        class="ph ph-dots-three"></i></button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="mt-4 p-4" style="background: var(--bg-hover); border-radius: 8px;">
+                <h4 style="margin-bottom: 0.5rem;">Seat Usage</h4>
+                <div class="flex justify-between items-center mb-2" style="font-size: 0.9rem;">
+                    <span>2 of 5 seats used</span>
+                    <span style="color: var(--primary); cursor: pointer;" onclick="upgradePlan()">Upgrade Plan</span>
+                </div>
+                <div
+                    style="width: 100%; height: 6px; background: var(--bg-card); border-radius: 3px; overflow: hidden;">
+                    <div style="width: 40%; height: 100%; background: var(--primary);"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="tab-billing" class="app-section hidden">
+        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+            <!-- Summary Card -->
+            <div class="card">
+                <h3 class="mb-4">Billing Summary</h3>
+                <div class="flex justify-between items-end mb-6">
+                    <div>
+                        <p class="text-muted mb-1">Current Balance</p>
+                        <h2 style="font-size: 2.5rem; color: var(--text-main);">$0.00</h2>
+                    </div>
+                    <button class="btn btn-primary" onclick="payNow()">Pay Now</button>
+                </div>
+
+                <div style="padding: 1rem; background: var(--bg-hover); border-radius: 8px; margin-bottom: 1rem;">
+                    <div class="flex justify-between mb-2">
+                        <span>Next Invoice</span>
+                        <span class="text-muted">Jan 01, 2025</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Est. Amount</span>
+                        <span>$2,500.00</span>
+                    </div>
+                </div>
+
+                <div class="flex gap-sm">
+                    <button class="btn btn-outline w-full" onclick="managePaymentMethods()">Payment Methods</button>
+                    <button class="btn btn-outline w-full" onclick="manageBillingDetails()">Billing Details</button>
+                </div>
+            </div>
+
+            <!-- Invoices List -->
+            <div class="card">
+                <h3 class="mb-4">Recent Invoices</h3>
+                <div class="flex flex-col gap-sm">
+                    <div class="flex justify-between items-center p-3" style="border-bottom: 1px solid var(--border);">
+                        <div>
+                            <div style="font-weight: 500;">INV-2024-001</div>
+                            <div style="font-size: 0.8rem; color: var(--text-muted);">Oct 01, 2024</div>
+                        </div>
+                        <div class="flex items-center gap-md">
+                            <span class="badge badge-success">Paid</span>
+                            <span style="font-weight: 500;">$5,000.00</span>
+                            <i class="ph ph-download" style="cursor: pointer; color: var(--primary);"></i>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center p-3" style="border-bottom: 1px solid var(--border);">
+                        <div>
+                            <div style="font-weight: 500;">INV-2024-002</div>
+                            <div style="font-size: 0.8rem; color: var(--text-muted);">Nov 01, 2024</div>
+                        </div>
+                        <div class="flex items-center gap-md">
+                            <span class="badge badge-success">Paid</span>
+                            <span style="font-weight: 500;">$2,500.00</span>
+                            <i class="ph ph-download" style="cursor: pointer; color: var(--primary);"></i>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn btn-outline w-full mt-4" onclick="viewAllInvoices()">View All Invoices</button>
+            </div>
+        </div>
+    </div>
+    <div id="tab-analytics" class="app-section hidden">
+        <div class="card">
+            <div class="flex justify-between items-center mb-6">
+                <h2>Analytics & Usage</h2>
+                <div class="flex gap-sm">
+                    <button class="btn btn-outline btn-sm" onclick="analyticsFilter('Last 30 Days')">Last 30
+                        Days</button>
+                    <button class="btn btn-outline btn-sm" onclick="exportAnalytics()"><i class="ph ph-download"></i>
+                        Export CSV</button>
+                </div>
+            </div>
+
+            <div class="grid"
+                style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+                <div style="padding: 1.5rem; background: var(--bg-hover); border-radius: 12px; cursor: pointer;"
+                    onclick="viewStorageDetails()">
+                    <div class="text-muted mb-2"><i class="ph ph-hard-drives"></i> Storage Used</div>
+                    <div style="font-size: 1.8rem; font-weight: 700;">12.5 GB</div>
+                    <div style="font-size: 0.8rem; color: var(--success); margin-top: 4px;">+2.4% vs last month</div>
+                </div>
+                <div style="padding: 1.5rem; background: var(--bg-hover); border-radius: 12px; cursor: pointer;"
+                    onclick="viewActiveUsers()">
+                    <div class="text-muted mb-2"><i class="ph ph-users"></i> Active Users (MAU)</div>
+                    <div style="font-size: 1.8rem; font-weight: 700;">18</div>
+                    <div style="font-size: 0.8rem; color: var(--success); margin-top: 4px;">+12% vs last month</div>
+                </div>
+                <div style="padding: 1.5rem; background: var(--bg-hover); border-radius: 12px; cursor: pointer;"
+                    onclick="viewTaskStats()">
+                    <div class="text-muted mb-2"><i class="ph ph-check-circle"></i> Tasks Completed</div>
+                    <div style="font-size: 1.8rem; font-weight: 700;">143</div>
+                    <div style="font-size: 0.8rem; color: var(--success); margin-top: 4px;">Top velocity</div>
+                </div>
+                <div style="padding: 1.5rem; background: var(--bg-hover); border-radius: 12px; cursor: pointer;"
+                    onclick="viewSLAStats()">
+                    <div class="text-muted mb-2"><i class="ph ph-clock"></i> SLA Response</div>
+                    <div style="font-size: 1.8rem; font-weight: 700;">2.4 hrs</div>
+                    <div style="font-size: 0.8rem; color: var(--success); margin-top: 4px;">Within target</div>
+                </div>
+            </div>
+
+            <h3 class="mb-4">Traffic & Adoption</h3>
+            <div
+                style="height: 200px; background: var(--bg-hover); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--text-muted);">
+                [Chart Visualization Placeholder]
+            </div>
+        </div>
+    </div>
+    <div id="tab-integrations" class="app-section hidden">
+        <div class="card">
+            <h2 class="mb-6">Integrations</h2>
+            <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem;">
+                <!-- Slack -->
+                <div style="border: 1px solid var(--border); padding: 1.5rem; border-radius: 12px;">
+                    <div class="flex items-start justify-between mb-4">
+                        <i class="ph-fill ph-slack-logo" style="font-size: 32px; color: var(--text-main);"></i>
+                        <span class="badge badge-success">Connected</span>
+                    </div>
+                    <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem;">Slack</h3>
+                    <p class="text-muted mb-4" style="font-size: 0.9rem;">Receive notifications and updates directly in
+                        your team channels.</p>
+                    <button class="btn btn-outline w-full" onclick="configureIntegration('Slack')">Configure</button>
+                </div>
+
+                <!-- Google Calendar -->
+                <div style="border: 1px solid var(--border); padding: 1.5rem; border-radius: 12px;">
+                    <div class="flex items-start justify-between mb-4">
+                        <i class="ph-fill ph-calendar-google" style="font-size: 32px; color: var(--text-main);"></i>
+                        <button class="btn btn-sm btn-outline" style="padding: 4px 10px;"
+                            onclick="connectIntegration('Google Calendar')">Connect</button>
+                    </div>
+                    <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem;">Google Calendar</h3>
+                    <p class="text-muted mb-4" style="font-size: 0.9rem;">Sync deadlines, meetings, and milestones with
+                        your calendar.</p>
+                    <button class="btn btn-primary w-full"
+                        style="background: transparent; border: 1px solid var(--primary); color: var(--primary);"
+                        onclick="connectIntegration('Google Calendar')">Connect
+                        Account</button>
+                </div>
+
+                <!-- GitHub -->
+                <div style="border: 1px solid var(--border); padding: 1.5rem; border-radius: 12px;">
+                    <div class="flex items-start justify-between mb-4">
+                        <i class="ph-fill ph-github-logo" style="font-size: 32px; color: var(--text-main);"></i>
+                        <button class="btn btn-sm btn-outline" style="padding: 4px 10px;"
+                            onclick="connectIntegration('GitHub')">Connect</button>
+                    </div>
+                    <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem;">GitHub</h3>
+                    <p class="text-muted mb-4" style="font-size: 0.9rem;">Link repositories to track PRs and commits
+                        against tasks.</p>
+                    <button class="btn btn-primary w-full"
+                        style="background: transparent; border: 1px solid var(--primary); color: var(--primary);"
+                        onclick="connectIntegration('GitHub')">Connect
+                        Repo</button>
+                </div>
+            </div>
+
+            <div class="mt-8">
+                <h3>Webhook Settings</h3>
+                <p class="text-muted mb-4">Configure custom webhooks for event listeners.</p>
+                <div class="flex gap-md items-center">
+                    <input type="text" class="form-control" value="https://api.client.com/hooks/v1/events" readonly
+                        style="max-width: 400px; background: var(--bg-hover);">
+                    <button class="btn btn-outline" onclick="copyWebhookUrl()">Copy</button>
+                    <button class="btn btn-primary" onclick="generateWebhookKey()">Generate New Key</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="tab-settings" class="app-section hidden">
+        <div class="card" style="max-width: 800px;">
+            <h2 class="mb-6">Account Settings</h2>
+
+            <div class="grid" style="grid-template-columns: 1fr; gap: 2rem;">
+                <section>
+                    <h3 class="mb-4">Company Profile</h3>
+                    <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                        <div class="form-group">
+                            <label>Company Legal Name</label>
+                            <input type="text" class="form-control" value="Venturemond Inc.">
+                        </div>
+                        <div class="form-group">
+                            <label>Tax ID / VAT</label>
+                            <input type="text" class="form-control" value="US-8839201">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Billing Address</label>
+                        <textarea class="form-control"
+                            rows="2">123 Innovation Dr, Suite 400, San Francisco, CA</textarea>
+                    </div>
+                </section>
+
+                <div style="height: 1px; background: var(--border);"></div>
+
+                <section>
+                    <h3 class="mb-4">Data & Compliance</h3>
+                    <div class="form-group">
+                        <label>Data Residency Preference</label>
+                        <select class="form-control">
+                            <option>North America (US-East)</option>
+                            <option>Europe (Frankfurt)</option>
+                            <option>Asia Pacific (Singapore)</option>
+                        </select>
+                    </div>
+                    <div class="flex justify-between items-center p-4"
+                        style="border: 1px solid var(--border); border-radius: 8px;">
+                        <div>
+                            <div style="font-weight: 500;">Export Account Data</div>
+                            <div style="font-size: 0.8rem; color: var(--text-muted);">Download a copy of all your data
+                                (GDPR compliant).</div>
+                        </div>
+                        <button class="btn btn-outline" onclick="exportAccountData()">Export</button>
+                    </div>
+                </section>
+
+                <div class="flex justify-end gap-md mt-4">
+                    <button class="btn btn-outline" onclick="cancelSettings()">Cancel</button>
+                    <button class="btn btn-primary" onclick="saveSettings()">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="tab-support" class="app-section hidden">
+        <div class="flex justify-between items-center mb-6">
+            <h2>Support & Tickets</h2>
+            <button class="btn btn-outline" onclick="openLiveChat()"><i class="ph ph-chat-circle-text"></i> Live
+                Chat</button>
+        </div>
+
+        <div class="grid" style="grid-template-columns: 2fr 1fr; gap: 2rem; align-items: start;">
+            <!-- Create Ticket Form -->
+            <div class="card">
+                <h3 class="mb-4">Create New Ticket</h3>
+                <div class="flex flex-col gap-md">
+                    <div class="form-group">
+                        <label>Issue Category</label>
+                        <select class="form-control" id="ticket-category">
+                            <option>Technical Issue</option>
+                            <option>Billing Question</option>
+                            <option>Feature Request</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Priority</label>
+                        <select class="form-control" id="ticket-priority">
+                            <option>Low</option>
+                            <option selected>Medium</option>
+                            <option>High</option>
+                            <option>Urgent</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea class="form-control" rows="5"
+                            placeholder="Describe your issue detailed..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="mb-2">Attachments</label>
+                        <input type="file" id="ticket-files" style="display: none;"
+                            onchange="alert('File selected: ' + this.files[0].name)">
+                        <div style="border: 2px dashed var(--border); padding: 2rem; border-radius: 8px; text-align: center; color: var(--text-muted); cursor: pointer;"
+                            onclick="document.getElementById('ticket-files').click()">
+                            <i class="ph ph-upload-simple" style="font-size: 1.5rem; margin-bottom: 0.5rem;"></i>
+                            <div>Drop files here or click to upload</div>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-primary" style="width: fit-content;" onclick="submitTicket()">Submit
+                        Ticket</button>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="flex flex-col gap-lg">
+                <div>
+                    <h3 class="mb-4">Active Tickets</h3>
+                    <div class="flex flex-col gap-sm">
+                        <!-- Ticket 1 -->
+                        <div class="card p-3 cursor-pointer hover:bg-hover" onclick="viewTicket('TCK-992')"
+                            style="border-left: 3px solid var(--warning);">
+                            <div class="flex justify-between items-start mb-1">
+                                <span class="badge badge-warning">In Progress</span>
+                                <span class="text-xs text-muted">#TCK-992</span>
+                            </div>
+                            <div style="font-weight: 500; margin-bottom: 4px;">API Rate limit reached</div>
+                            <div class="text-xs text-muted">Last update: 2h ago</div>
+                        </div>
+
+                        <!-- Ticket 2 -->
+                        <div class="card p-3 cursor-pointer hover:bg-hover" onclick="viewTicket('TCK-981')"
+                            style="border-left: 3px solid var(--success);">
+                            <div class="flex justify-between items-start mb-1">
+                                <span class="badge badge-success">Resolved</span>
+                                <span class="text-xs text-muted">#TCK-981</span>
+                            </div>
+                            <div style="font-weight: 500; margin-bottom: 4px;">Invoice pdf format error</div>
+                            <div class="text-xs text-muted">Resolved on Oct 12</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Knowledge Base -->
+                <div class="card p-4" style="background: var(--bg-hover);">
+                    <div class="flex items-center gap-sm mb-2">
+                        <i class="ph-fill ph-book-bookmark" style="color: var(--text-main);"></i>
+                        <h4 style="margin:0;">Knowledge Base</h4>
+                    </div>
+                    <p class="text-muted text-sm mb-3">Browse documentation and tutorials before raising tickets.</p>
+                    <a href="#" style="color: var(--primary); font-size: 0.9rem;" onclick="openHelpCenter()">Visit Help
+                        Center &rarr;</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Help Center Tab -->
+    <div id="tab-help" class="app-section hidden">
+        <h2 class="mb-6">Help Center</h2>
+        <div class="card mb-6" style="text-align: center; padding: 3rem 2rem;">
+            <h3 class="mb-3">How can we help you?</h3>
+            <div style="max-width: 500px; margin: 0 auto; position: relative;">
+                <i class="ph ph-magnifying-glass"
+                    style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--text-muted);"></i>
+                <input type="text" class="form-control" placeholder="Search for articles, guides, and docs..."
+                    style="padding-left: 40px; border-radius: 20px;">
+            </div>
+        </div>
+        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;">
+            <div class="card hover:bg-hover cursor-pointer" onclick="alert('Opening Getting Started guide...')">
+                <i class="ph-fill ph-rocket mb-3 text-primary" style="font-size: 2rem;"></i>
+                <h4>Getting Started</h4>
+                <p class="text-xs text-muted">Learn the basics of setting up your account.</p>
+            </div>
+            <div class="card hover:bg-hover cursor-pointer" onclick="alert('Opening Billing guide...')">
+                <i class="ph-fill ph-credit-card mb-3 text-warning" style="font-size: 2rem;"></i>
+                <h4>Billing & Plans</h4>
+                <p class="text-xs text-muted">Manage subscriptions and invoices.</p>
+            </div>
+            <div class="card hover:bg-hover cursor-pointer" onclick="alert('Opening Developers portal...')">
+                <i class="ph-fill ph-code mb-3 text-success" style="font-size: 2rem;"></i>
+                <h4>Developers</h4>
+                <p class="text-xs text-muted">API docs and integrations.</p>
+            </div>
+            <div class="card hover:bg-hover cursor-pointer" onclick="switchTab('support')">
+                <i class="ph-fill ph-chat-circle-dots mb-3 text-danger" style="font-size: 2rem;"></i>
+                <h4>Contact Support</h4>
+                <p class="text-xs text-muted">Still stuck? Open a ticket.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div id="payment-modal" class="hidden"
+        style="position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: flex; align-items: center; justify-content: center; z-index: 1000;">
+        <div class="card " style="width: 100%; max-width: 400px;">
+            <h2 class="mb-4">Select Payment</h2>
+            <div class="payment-opt"
+                style="padding: 10px; border: 1px solid var(--border); border-radius: 6px; margin-bottom: 10px; cursor: pointer;">
+                UPI</div>
+            <div class="payment-opt"
+                style="padding: 10px; border: 1px solid var(--border); border-radius: 6px; margin-bottom: 10px; cursor: pointer;">
+                Card</div>
+            <div class="payment-opt"
+                style="padding: 10px; border: 1px solid var(--border); border-radius: 6px; margin-bottom: 10px; cursor: pointer;">
+                Net Banking</div>
+
+            <button class="btn btn-primary w-full mt-4" onclick="completeOrder()">Proceed</button>
+            <button class="btn btn-outline w-full mt-2"
+                onclick="document.getElementById('payment-modal').classList.add('hidden')">Cancel</button>
+        </div>
+    </div>
+
+    <script>
+        // Check Auth
+        const session = JSON.parse(localStorage.getItem('user_session'));
+        if (!session || session.role !== 'client') {
+            window.location.href = '/';
+        }
+
+        // --- Data & Logic ---
+
+        const servicesData = [
+            {
+                id: 1,
+                name: 'Basic MVP',
+                price: 15000,
+                period: '',
+                tier: 'Tier 1',
+                features: ['Product strategy & roadmap', 'UI/UX design', 'Full-stack development', 'Cloud deployment', '3 months support'],
+                popular: true
+            },
+            {
+                id: 2,
+                name: 'Pro MVP',
+                price: 25000,
+                period: '',
+                tier: 'Tier 2',
+                features: ['Everything in Basic', 'Advanced Interactions', 'Scalable Architecture', 'Admin Dashboard', '6 months support'],
+                popular: false
+            },
+            {
+                id: 3,
+                name: 'Enterprise MVP',
+                price: 40000,
+                period: '',
+                tier: 'Tier 3',
+                features: ['Everything in Pro', 'Microservices', 'Multi-tenant setup', 'High availability', '12 months support'],
+                popular: false
+            },
+            {
+                id: 4,
+                name: 'Tech Strategy MVP',
+                price: 3500,
+                period: 'per engagement',
+                tier: null,
+                features: ['Technology audit', 'Architecture review', 'Scalability planning', 'Security assessment', 'Recommendations report'],
+                popular: false
+            },
+            {
+                id: 5,
+                name: 'Product Roadmap',
+                price: 2500,
+                period: 'per project',
+                tier: null,
+                features: ['Feature discovery', 'User story mapping', 'Priority matrix', 'Timeline estimation', 'Resource planning'],
+                popular: false
+            }
+        ];
+
+        const ordersData = [
+            { id: '#ORD-7829', service: 'UI Design Phase 1', date: 'Oct 10, 2024', amount: '$2,500', status: 'Completed' },
+            { id: '#ORD-8921', service: 'Server Setup', date: 'Nov 05, 2024', amount: '$450', status: 'Completed' },
+            { id: '#ORD-9200', service: 'Tech Strategy MVP', date: 'Dec 01, 2024', amount: '$3,500', status: 'Processing' },
+            { id: '#ORD-9205', service: 'Product Roadmap', date: 'Dec 12, 2024', amount: '$2,500', status: 'Processing' },
+        ];
+
+        let cart = [];
+
+        function init() {
+            // ... existing mock data logic preserved but expanded for Files ...
+            const filesData = [
+                { name: 'Project_Proposal_v2.pdf', size: '2.4 MB', date: '2 days ago', type: 'pdf' },
+                { name: 'Homepage_Mockup_v1.png', size: '5.1 MB', date: '5 days ago', type: 'image' },
+                { name: 'Contract_Signed.pdf', size: '1.2 MB', date: '1 week ago', type: 'pdf' },
+                { name: 'Logo_Pack.zip', size: '15 MB', date: '1 week ago', type: 'zip' },
+            ];
+
+            // Mock render call
+            render({
+                projectName: 'Quantum Website Redesign',
+                clientName: 'Alex Morgan',
+                balance: 2450.00,
+                documents: filesData,
+                timeline: [
+                    { status: 'completed', title: 'Discovery', date: 'Sep 15' },
+                    { status: 'completed', title: 'Wireframing', date: 'Sep 30' },
+                    { status: 'active', title: 'UI Design', date: 'In Progress' },
+                    { status: 'pending', title: 'Development', date: 'Nov 1' },
+                ]
+            });
+
+            renderServices();
+            renderOrders();
+            // Ensure Overview tab is shown by default if hash is empty
+            if (!location.hash) switchTab('overview');
+        }
+
+        function render(data) {
+            document.getElementById('project-name').innerText = data.projectName;
+            document.getElementById('client-name').innerText = data.clientName;
+            document.getElementById('balance').innerText = '$' + data.balance.toLocaleString();
+
+            const docTemplate = (d) => `
+                <div class="card flex flex-col items-center justify-center p-4">
+                    <i class="ph ${d.type === 'pdf' ? 'ph-file-pdf' : d.type === 'zip' ? 'ph-file-archive' : 'ph-file-image'}"
+                       style="font-size: 48px; color: ${d.type === 'pdf' ? 'var(--primary)' : 'var(--accent)'};"></i>
+                    <span class="mt-4 text-center" style="font-weight:500;">${d.name}</span>
+                    <span style="font-size:0.8rem; color:var(--text-muted);">${d.size}</span>
+                     <button class="btn btn-outline mt-2" style="padding:4px 8px; font-size: 0.8rem;">Download</button>
+                </div>`;
+
+            // Populate BOTH the Overview preview and the full Files tab
+            const previewDocs = data.documents.slice(0, 3).map(d => `
+                <div style="display: flex; align-items: center; padding: 10px; background: rgba(255,255,255,0.03); border-radius: 6px; margin-bottom: 8px;">
+                    <i class="ph ${d.type === 'pdf' ? 'ph-file-pdf' : 'ph-file-image'}" style="font-size: 24px; color: var(--primary); margin-right: 10px;"></i>
+                    <div class="flex flex-col"><span>${d.name}</span><span style="font-size:0.8rem; color:var(--text-muted);">${d.date}</span></div>
+                </div>
+            `).join('');
+            document.getElementById('docs-preview').innerHTML = previewDocs;
+
+            document.getElementById('files-grid').innerHTML = data.documents.map(docTemplate).join('');
+
+            // ... timeline render logic ...
+            const timelineHtml = `
+                <div style="position: relative; padding-left: 20px; margin-top: 1rem; border-left: 2px solid var(--border);">
+                    ${data.timeline.map(t => {
+                const color = t.status === 'completed' ? 'var(--primary)' : (t.status === 'active' ? 'var(--accent)' : 'var(--bg-card)');
+                const border = t.status === 'completed' ? 'var(--primary)' : (t.status === 'active' ? 'var(--accent)' : 'var(--text-muted)');
+                return `
+                        <div style="position: relative; padding-left: 20px; margin-bottom: 1.5rem;">
+                            <div style="position: absolute; left: -27px; width: 12px; height: 12px; border-radius: 50%; background: ${color}; border: 2px solid ${border}; box-shadow: ${t.status === 'active' ? '0 0 10px var(--accent)' : 'none'};"></div>
+                            <h4>${t.title}</h4>
+                            <p style="color: var(--text-muted); font-size: 0.9rem;">${t.date}</p>
+                        </div>`;
+            }).join('')}
+                </div>`;
+            document.getElementById('timeline-preview').innerHTML = timelineHtml;
+            document.getElementById('timeline-full').innerHTML = timelineHtml;
+        }
+
+        // --- Services & Cart Logic ---
+        function renderServices() {
+            const html = servicesData.map(s => `
+                <div class="card h-full flex flex-col p-6" style="background: var(--bg-card); border-radius: 20px; border: 1px solid var(--border); position: relative; transition: transform 0.2s, border-color 0.2s;">
+                    ${s.popular ? '<span style="position: absolute; top: 20px; right: 20px; background: var(--text-main); color: var(--bg-app); padding: 6px 14px; border-radius: 20px; font-size: 0.75rem; font-weight: 700;">Popular</span>' : ''}
+                    
+                    <div style="width: 54px; height: 54px; background: rgba(255,255,255,0.05); border-radius: 14px; display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem;">
+                        <i class="ph ph-lightning" style="font-size: 28px; color: var(--text-main);"></i>
+                    </div>
+
+                    <h3 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 0.5rem; color: var(--text-main);">${s.name}</h3>
+                    
+                    <div style="margin-bottom: 1rem; display: flex; align-items: baseline; gap: 4px;">
+                        <span style="font-size: 2.2rem; font-weight: 700; color: var(--text-main);">$${s.price.toLocaleString()}</span>
+                        <span style="font-size: 1.1rem; color: var(--text-muted); font-weight: 500;">${s.period || ''}</span>
+                    </div>
+
+                    ${s.tier ? `
+                    <div style="margin-bottom: 2.5rem;">
+                         <span style="background: rgba(255,255,255,0.05); padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 500; color: var(--text-muted); border: 1px solid var(--border);">${s.tier}</span>
+                    </div>` : '<div style="margin-bottom: 2.5rem; height: 28px;"></div>'}
+
+                    <ul style="list-style: none; padding: 0; margin: 0 0 2.5rem 0; flex-grow: 1;">
+                        ${s.features.map(f => `
+                            <li style="display: flex; align-items: start; gap: 12px; margin-bottom: 16px; font-size: 1rem; color: var(--text-muted);">
+                                <i class="ph-bold ph-check" style="color: var(--success); font-size: 1.1rem; margin-top: 3px;"></i>
+                                <span style="flex: 1; line-height: 1.5;">${f}</span>
+                            </li>
+                        `).join('')}
+                    </ul>
+
+                    <div class="flex gap-md">
+                        <button class="btn btn-primary flex-1" style="border-radius: 10px; padding: 12px; font-weight: 600; background: var(--text-main); color: var(--bg-app); border: none;" onclick="addToCart(${s.id})">Buy Now</button>
+                        <button class="btn flex-1" style="border-radius: 10px; padding: 12px; font-weight: 600; background: transparent; color: var(--text-main); border: 1px solid var(--border);">Request Quote</button>
+                    </div>
+                </div>
+            `).join('');
+            document.getElementById('services-grid').innerHTML = html;
+        }
+
+        function addToCart(id) {
+            const item = servicesData.find(s => s.id === id);
+            cart.push(item);
+            updateCartUI();
+            alert(`${item.name} added to cart!`);
+        }
+
+        function updateCartUI() {
+            const container = document.getElementById('cart-items-container');
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="flex flex-col items-center justify-center py-8 text-muted">
+                        <i class="ph ph-shopping-cart" style="font-size: 48px; margin-bottom: 1rem; opacity: 0.3;"></i>
+                        <p style="font-size: 0.9rem;">Your cart is currently empty</p>
+                        <button class="btn btn-sm btn-outline mt-3" onclick="switchTab('services')">Browse Services</button>
+                    </div>`;
+                document.getElementById('cart-subtotal').innerText = '$0.00';
+                document.getElementById('cart-tax').innerText = '$0.00';
+                document.getElementById('cart-total').innerText = '$0.00';
+                return;
+            }
+
+            let subtotal = 0;
+            container.innerHTML = cart.map((item, index) => {
+                subtotal += item.price;
+                return `
+                <div class="flex justify-between items-center p-3 mb-2" style="background: var(--bg-app); border-radius: 8px; border: 1px solid var(--border);">
+                    <div>
+                        <div style="font-weight: 500; font-size: 0.95rem;">${item.name}</div>
+                        <div style="font-size:0.85rem; color:var(--text-muted);">$${item.price.toLocaleString()}</div>
+                    </div>
+                    <button class="btn text-danger" onclick="removeFromCart(${index})" style="padding:6px; opacity: 0.8; hover: opacity: 1;"><i class="ph ph-trash"></i></button>
+                </div>`;
+            }).join('');
+
+            const tax = subtotal * 0.1;
+            const total = subtotal + tax;
+
+            document.getElementById('cart-subtotal').innerText = '$' + subtotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById('cart-tax').innerText = '$' + tax.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById('cart-total').innerText = '$' + total.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCartUI();
+        }
+
+        function checkout() {
+            if (cart.length === 0) return alert('Cart is empty!');
+            showPayment();
+        }
+
+        function completeOrder() {
+            document.getElementById('payment-modal').classList.add('hidden');
+
+            // Add cart items to Mock Orders
+            cart.forEach(item => {
+                ordersData.unshift({
+                    id: '#ORD-' + Math.floor(1000 + Math.random() * 9000),
+                    service: item.name,
+                    date: new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }),
+                    amount: '$' + item.price.toLocaleString(),
+                    status: 'Processing'
+                });
+            });
+
+            cart = [];
+            updateCartUI();
+            renderOrders();
+            switchTab('orders');
+
+            // Show success feedback
+            setTimeout(() => {
+                alert('Payment Successful! Your order has been placed.');
+            }, 300);
+        }
+
+        // --- Orders Logic ---
+        function renderOrders() {
+            const html = ordersData.map(o => `
+                <tr style="border-bottom: 1px solid var(--border); transition: background 0.2s;" class="hover-row">
+                    <td style="padding: 16px;">
+                        <span style="color: var(--primary); cursor: pointer; font-weight: 600;" onclick="viewOrder('${o.id}')">${o.id}</span>
+                    </td>
+                    <td style="padding: 16px;">
+                        <div style="font-weight: 500; color: var(--text-main);">${o.service}</div>
+                    </td>
+                    <td style="padding: 16px; color: var(--text-muted);">${o.date}</td>
+                    <td style="padding: 16px; font-weight: 500;">${o.amount}</td>
+                    <td style="padding: 16px;">
+                        <span class="badge ${o.status === 'Completed' ? 'badge-success' : 'badge-warning'}">${o.status}</span>
+                    </td>
+                    <td style="padding: 16px;">
+                        ${o.status === 'Completed'
+                    ? `<button class="btn btn-sm btn-outline" onclick="downloadInvoice('${o.id}')" style="display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 6px;"><i class="ph ph-download-simple"></i> Invoice</button>`
+                    : '<span class="text-muted" style="font-size: 0.8rem; font-style: italic;">Processing...</span>'}
+                    </td>
+                </tr>
+            `).join('');
+
+            const tableBody = document.getElementById('orders-table-body');
+            if (tableBody) tableBody.innerHTML = html;
+        }
+
+        function viewOrder(id) {
+            const order = ordersData.find(o => o.id === id);
+            if (!order) return;
+            alert(`Order Details\n----------------\nID: ${order.id}\nService: ${order.service}\nDate: ${order.date}\nAmount: ${order.amount}\nStatus: ${order.status}\n\n(Receipt downloaded separate window)`);
+        }
+
+        function downloadInvoice(id) {
+            alert(`Downloading Invoice ${id}...`);
+        }
+
+        function addTask() {
+            const task = prompt("Enter new task description:");
+            if (task) {
+                const todoCol = document.getElementById('kanban-todo');
+                // Insert after header
+                const newCard = document.createElement('div');
+                newCard.className = 'card p-3 mb-2 slide-in';
+                newCard.style.fontSize = '0.9rem';
+                newCard.style.border = 'none';
+                newCard.style.boxShadow = 'var(--shadow-sm)';
+                newCard.innerHTML = `
+                    <div class="mb-2">${task}</div>
+                    <div class="flex justify-between items-center">
+                        <span class="badge" style="font-size: 0.6rem;">New</span>
+                        <div class="avatar" style="width: 20px; height: 20px; font-size: 0.6rem;">ME</div>
+                    </div>
+                `;
+                todoCol.insertBefore(newCard, todoCol.children[1]); // Insert after H4
+            }
+        }
+
+        /* Integrations Functions */
+        function configureIntegration(service) {
+            alert(`Configuring ${service} Integration...`);
+        }
+
+        function connectIntegration(service) {
+            alert(`Connecting to ${service}... (OAuth Mock)`);
+        }
+
+        function copyWebhookUrl() {
+            const url = "https://api.client.com/hooks/v1/events";
+            try {
+                navigator.clipboard.writeText(url);
+                alert("Webhook URL copied to clipboard!");
+            } catch (e) {
+                alert("Webhook URL: " + url);
+            }
+        }
+
+        function generateWebhookKey() {
+            alert("Generating new secure API key...");
+        }
+
+        function switchTab(tabId, el) {
+            // Update Navigation
+            document.querySelectorAll('.nav-link').forEach(n => n.classList.remove('active'));
+            if (el) el.classList.add('active');
+            else {
+                const navEl = document.querySelector(`.nav-link[onclick="switchTab('${tabId}', this)"]`) ||
+                    document.querySelector(`.nav-link[onclick="switchTab('${tabId}')"]`);
+                if (navEl) navEl.classList.add('active');
+            }
+
+            // Hide all sections
+            document.querySelectorAll('.app-section').forEach(s => s.classList.add('hidden'));
+
+            // Show target
+            const target = document.getElementById('tab-' + tabId);
+            if (target) target.classList.remove('hidden');
+
+            // Header Visibility Logic
+            const mainHeader = document.getElementById('main-header');
+            const mainContent = document.querySelector('.main-content');
+
+            document.body.setAttribute('data-tab', tabId); // Update body attr for CSS control
+
+            if (tabId === 'services') {
+                // handled by CSS via data-tab
+            } else {
+                // handled by CSS
+            }
+
+            // Refresh specific sections
+            if (tabId === 'orders') renderOrders();
+            if (tabId === 'cart') updateCartUI();
+            window.scrollTo(0, 0);
+        }
+
+        function showPayment() {
+            document.getElementById('payment-modal').classList.remove('hidden');
+        }
+
+        function logout() {
+            localStorage.removeItem('user_session');
+            window.location.href = '/';
+        }
+
+        /* Support Functions */
+        function openLiveChat() {
+            alert("Connecting to Live Chat Agent...\nEstimated wait time: 2 mins");
+        }
+
+        function submitTicket() {
+            const cat = document.getElementById('ticket-category').value;
+            const pri = document.getElementById('ticket-priority').value;
+            alert(`Submitting Ticket:\nTopic: ${cat}\nPriority: ${pri}\n\nTicket #TCK-New submitted successfully!`);
+        }
+
+        function viewTicket(id) {
+            alert(`Opening details for Ticket ${id}...`);
+        }
+
+        function openHelpCenter() {
+            alert("Navigating to Knowledge Base / Help Center...");
+        }
+
+        /* Settings Functions */
+        function exportAccountData() {
+            alert("Preparing download packet...\n(GDPR Data Export)");
+        }
+
+        function cancelSettings() {
+            if (confirm("Discard unsaved changes?")) {
+                alert("Changes discarded.");
+            }
+        }
+
+        function saveSettings() {
+            alert("Settings saved successfully!");
+        }
+
+        function toggleProfileMenu() {
+            const menu = document.getElementById('profile-menu');
+            if (menu) menu.classList.toggle('hidden');
+            if (window.event) window.event.stopPropagation();
+        }
+
+        // Close menu when clicking elsewhere
+        window.addEventListener('click', function (e) {
+            const menu = document.getElementById('profile-menu');
+            if (menu && !menu.classList.contains('hidden') && !e.target.closest('.user-profile')) {
+                menu.classList.add('hidden');
+            }
+        });
+
+        init();
+    </script>
+</body>
+
+</html>
